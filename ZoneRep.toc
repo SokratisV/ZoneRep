@@ -2,7 +2,7 @@
 ## Title: ZoneRep
 ## Notes: Reputation per zone, from Questie's quest data: what each zone's quests give, what you have earned and what is left, with the quests listed and markable on the map, plus the rep you gain from kills and other sources while you play.
 ## Author: Sokratis
-## Version: 1.0.0
+## Version: 1.0.1
 ## Category: Quests
 ## Dependencies: Questie
 ## OptionalDeps: FlareUI

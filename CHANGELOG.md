@@ -1,5 +1,10 @@
 # ZoneRep
 
+## 1.0.1 (2026-12-13)
+
+- Gets QuestieDB through `GetLibQuestieDB` (contract 6) instead of the `LibQuestieDB` global,
+  which QuestieDB is retiring. Older QuestieDB versions still work.
+
 ## 1.0.0 (2026-11-15)
 
 First release.

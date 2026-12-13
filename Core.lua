@@ -46,6 +46,17 @@ local function Import(name)
     end
 end
 
+-- QuestieDB hands its library to an addon that names the contract it was written for (6) and
+-- itself; the LibQuestieDB global is going away. An older QuestieDB still has only the global.
+local QUESTIEDB_CONTRACT = 6
+local function QuestieLib()
+    if type(_G.GetLibQuestieDB) == "function" then
+        local ok, lib = pcall(_G.GetLibQuestieDB, QUESTIEDB_CONTRACT, ADDON)
+        return ok and lib or nil
+    end
+    return rawget(_G, "LibQuestieDB")
+end
+
 -- Returns the Questie pieces, or nil and a reason while Questie is not ready.
 local function Questie_()
     local QuestieDB = Import("QuestieDB")
@@ -57,7 +68,8 @@ local function Questie_()
     if not hidden or not _G.Questie or not Questie.db or not Questie.db.char then
         return nil, "Questie is still starting up."
     end
-    local ids = (_G.LibQuestieDB and LibQuestieDB.Quest and LibQuestieDB.Quest.GetAllIds(true)) or QuestieDB.QuestPointers
+    local lib = QuestieLib()
+    local ids = (type(lib) == "table" and lib.Quest and lib.Quest.GetAllIds(true)) or QuestieDB.QuestPointers
     if type(ids) ~= "table" then return nil, "Questie has not listed its quests yet." end
     return {
         db = QuestieDB, rep = Rep, hidden = hidden, ids = ids, l10n = Import("l10n"),
@@ -90,7 +102,8 @@ local function EnumName(id)
         local db = Import("QuestieDB")
         local enum = db and db.factionIDs
         if type(enum) ~= "table" then
-            enum = _G.LibQuestieDB and LibQuestieDB.Enum and LibQuestieDB.Enum.factionIDs
+            local lib = QuestieLib()
+            enum = type(lib) == "table" and lib.Enum and lib.Enum.factionIDs
         end
         if type(enum) == "table" then
             local keys = {}
@@ -157,7 +170,8 @@ local function Allowed(Q, e)
     end
     local _, _, raceId = UnitRace("player")
     local _, _, classId = UnitClass("player")
-    local enum = _G.LibQuestieDB and LibQuestieDB.Enum
+    local lib = QuestieLib()
+    local enum = type(lib) == "table" and lib.Enum
     local raceFlag = enum and enum.raceMaskById and enum.raceMaskById[raceId] or 2 ^ ((raceId or 1) - 1)
     local classFlag = 2 ^ ((classId or 1) - 1)
     local raceOk = not e.races or e.races == 0 or e.races % (raceFlag * 2) >= raceFlag
